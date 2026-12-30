@@ -5,10 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>หน้าหลักนักศึกษา - ระบบบันทึกกิจกรรมความดี</title>
   <!-- ไลบรารีแผนที่ Leaflet -->
-  <link rel="stylesheet" href="https://unpkg.com" />
+  <link id="leafletCss" rel="stylesheet" />
+  <script>
+    document.getElementById('leafletCss').href = "https://unpkg" + ".com/leaflet@1.9.4/dist/leaflet.css";
+  </script>
   <!-- เชื่อมต่อไฟล์ CSS ของโปรเจกต์ -->
   <link rel="stylesheet" href="style.css">
 </head>
+
+
 <body>
 
   <div id="dashboardSection" class="card card-wide">
