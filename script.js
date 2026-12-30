@@ -658,14 +658,113 @@ function logout() {
   sessionStorage.clear();
   window.location.href = 'login.html';
 }
-// ฟังก์ชันดาวน์โหลด/พิมพ์รายงาน PDF หน้าผู้ดูแลระบบ
+// ฟังก์ชันดาวน์โหลด/พิมพ์รายงานสรุปผลรายบุคคล (A4 PDF) หน้าผู้ดูแลระบบ
 function exportAdminPDF() {
-  const controls = document.querySelector('.gd-controls');
-  if (controls) controls.style.display = 'none';
-  
-  window.print();
-  
-  setTimeout(() => {
-    if (controls) controls.style.display = 'flex';
-  }, 500);
+  const deptSelect = document.getElementById('gdDeptFilter');
+  const selectedDept = deptSelect ? deptSelect.value : 'ALL';
+  const deptTitle = (selectedDept === 'ALL') ? 'ทุกแผนกวิชา' : selectedDept;
+
+  const filtered = (selectedDept === 'ALL')
+    ? adminAllActivities
+    : adminAllActivities.filter(a => (a.department || 'ไม่ระบุแผนก') === selectedDept);
+
+  if (!filtered || filtered.length === 0) {
+    alert('ไม่พบข้อมูลกิจกรรมสำหรับออกรายงาน');
+    return;
+  }
+
+  // จัดกลุ่มรวมยอดรายบุคคล
+  const studentMap = {};
+  let totalPts = 0;
+
+  filtered.forEach(a => {
+    const id = a.studentId || '-';
+    const name = a.fullName || '-';
+    const dept = a.department || 'ไม่ระบุแผนก';
+    const pts = Number(a.points) || 0;
+    totalPts += pts;
+
+    if (!studentMap[id]) {
+      studentMap[id] = { studentId: id, fullName: name, department: dept, count: 0, points: 0 };
+    }
+    studentMap[id].count += 1;
+    studentMap[id].points += pts;
+  });
+
+  const summarizedList = Object.values(studentMap).sort((a, b) => a.studentId.localeCompare(b.studentId));
+  const totalFlagDays = Math.floor(totalPts / 10);
+
+  let rowsHtml = '';
+  summarizedList.forEach((st, idx) => {
+    const flagDays = Math.floor(st.points / 10);
+    rowsHtml += '<tr>' +
+      '<td style="text-align:center;">' + (idx + 1) + '</td>' +
+      '<td style="text-align:center;">' + st.studentId + '</td>' +
+      '<td>' + st.fullName + '</td>' +
+      '<td>' + st.department + '</td>' +
+      '<td style="text-align:center;">' + st.count + '</td>' +
+      '<td style="text-align:center; font-weight:bold;">' + st.points + '</td>' +
+      '<td style="text-align:center;">' + flagDays + ' วัน</td>' +
+    '</tr>';
+  });
+
+  const now = new Date();
+  const printDate = now.toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
+
+  let printArea = document.getElementById('pdfPrintArea');
+  if (!printArea) {
+    printArea = document.createElement('div');
+    printArea.id = 'pdfPrintArea';
+    document.body.appendChild(printArea);
+  }
+
+  printArea.innerHTML =
+    '<style>' +
+      '@media screen { #pdfPrintArea { display: none; } }' +
+      '@media print {' +
+        'body * { visibility: hidden !important; }' +
+        '#pdfPrintArea, #pdfPrintArea * { visibility: visible !important; }' +
+        '#pdfPrintArea { display: block !important; position: fixed; left: 0; top: 0; width: 100%; box-sizing: border-box; background: #fff; color: #000; padding: 0 2px; z-index: 99999; }' +
+        '#pdfPrintArea table { width: 99.5%; border-collapse: collapse; font-size: 13px; margin-top: 10px; box-sizing: border-box; }' +
+        '#pdfPrintArea th, #pdfPrintArea td { border: 1px solid #333; padding: 6px 6px; color: #000; }' +
+        '#pdfPrintArea th { background-color: #f1f5f9 !important; -webkit-print-color-adjust: exact; white-space: nowrap; }' +
+        '@page { size: A4 portrait; margin: 10mm 10mm 10mm 10mm; }' +
+      '}' +
+    '</style>' +
+    '<div style="text-align:center; margin-bottom:15px;">' +
+      '<h2 style="margin:0 0 5px; font-size:20px; color:#000 !important; -webkit-text-fill-color:#000 !important; background:none !important;">รายงานสรุปผลการเข้าร่วมกิจกรรมความดี (รายบุคคล)</h2>' +
+      '<p style="margin:2px 0; font-size:14px;">วิทยาลัยการอาชีพปราสาท สำนักงานคณะกรรมการการอาชีวศึกษา</p>' +
+      '<p style="margin:2px 0; font-size:14px;">กลุ่มเป้าหมาย: ' + deptTitle + ' | ข้อมูล ณ วันที่ ' + printDate + '</p>' +
+    '</div>' +
+    '<div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; border:1px solid #cbd5e1; padding:10px 14px; border-radius:6px; font-weight:bold; font-size:14px; margin-bottom:12px;">' +
+      '<span>จำนวนนักศึกษา: ' + summarizedList.length + ' คน (' + filtered.length + ' ครั้ง)</span>' +
+      '<span>คะแนนจิตอาสารวมทั้งสิ้น: ' + totalPts + ' แต้ม</span>' +
+      '<span style="color:#0284c7;">เทียบเท่าเข้าแถวหน้าเสาธง: ' + totalFlagDays + ' วัน</span>' +
+    '</div>' +
+    '<table><thead><tr>' +
+      '<th style="width:35px;">ที่</th>' +
+      '<th style="width:90px;">รหัสนักศึกษา</th>' +
+      '<th style="width:150px;">ชื่อ-นามสกุล</th>' +
+      '<th>แผนกวิชา</th>' +
+      '<th style="width:85px;">จำนวนครั้ง</th>' +
+      '<th style="width:65px;">แต้มรวม</th>' +
+      '<th style="width:105px; white-space:nowrap;">จำนวนวัน </th>' +
+    '</tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+    '<div style="display:flex; justify-content:space-around; margin-top:45px; font-size:13px; text-align:center; page-break-inside:avoid;">' +
+      '<div>' +
+        '<p style="margin:0 0 28px 0;">ลงชื่อ ....................................................... ผู้รายงาน</p>' +
+        '<p style="margin:0 0 6px 0;">(.......................................................)</p>' +
+        '<p style="margin:0;">อาจารย์ที่ปรึกษา / หัวหน้าแผนกวิชา</p>' +
+      '</div>' +
+      '<div>' +
+        '<p style="margin:0 0 28px 0;">ลงชื่อ ....................................................... ผู้รับรอง</p>' +
+        '<p style="margin:0 0 6px 0;">(.......................................................)</p>' +
+        '<p style="margin:0;">หัวหน้างานกิจกรรมนักเรียน นักศึกษา</p>' +
+      '</div>' +
+    '</div>';
+
+  // สั่งเปิดหน้าต่างบันทึก PDF / พิมพ์ทันที
+  setTimeout(function() {
+    window.print();
+  }, 200);
 }
