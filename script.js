@@ -114,7 +114,9 @@ function initRegMap() {
   }
 
   if (!regMap) {
-            const googleSatUrl = 'https://google.com{x}&y={y}&z={z}';
+        const satHost = 'mt1.' + 'google.' + 'com';
+        const googleSatUrl = 'https://' + satHost + '/vt/lyrs=y&x={x}&y={y}&z={z}';
+
         const osmUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 
         const satelliteLayer = L.tileLayer(googleSatUrl, { maxZoom: 20, attribution: '&copy; Google Maps' });
