@@ -658,3 +658,14 @@ function logout() {
   sessionStorage.clear();
   window.location.href = 'login.html';
 }
+// ฟังก์ชันดาวน์โหลด/พิมพ์รายงาน PDF หน้าผู้ดูแลระบบ
+function exportAdminPDF() {
+  const controls = document.querySelector('.gd-controls');
+  if (controls) controls.style.display = 'none';
+  
+  window.print();
+  
+  setTimeout(() => {
+    if (controls) controls.style.display = 'flex';
+  }, 500);
+}
