@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ลงทะเบียน - ระบบบันทึกกิจกรรมความดี</title>
+  <!-- ไลบรารีแผนที่ Leaflet (สำหรับปักหมุดพิกัด) -->
+  <link rel="stylesheet" href="https://unpkg.com" />
+  <!-- เชื่อมต่อไฟล์ CSS ของโปรเจกต์ -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="registerSection" class="card">
+    <div class="header-box">
+      <div class="logo-box">
+        <img src="https://lh3.googleusercontent.com/d/1W_oTtbW0Lay5xJjEfCFSZnZCtWstupSm" alt="โลโก้ สอศ." class="vec-logo">
+      </div>
+      <h2>ลงทะเบียนบันทึกข้อมูลกิจกรรม</h2>
+      <p class="subtitle">กรอกข้อมูลให้ครบถ้วนและแนบรูปภาพ</p>
+    </div>
+
+    <form id="registerForm" onsubmit="handleRegister(event)">
+      <div class="form-grid">
+        <div class="form-group full-width">
+          <label>🆔 รหัสนักศึกษา <span class="req">*</span></label>
+          <input type="text" id="studentId" placeholder="เช่น 662010001" required>
+        </div>
+
+        <div class="form-group">
+          <label>🏷️ คำนำหน้า <span class="req">*</span></label>
+          <select id="prefix" required>
+            <option value="นาย">นาย</option>
+            <option value="นางสาว">นางสาว</option>
+            <option value="นาง">นาง</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>👤 ชื่อ <span class="req">*</span></label>
+          <input type="text" id="firstName" placeholder="กรอกชื่อ" required>
+        </div>
+
+        <div class="form-group full-width">
+          <label>👥 นามสกุล <span class="req">*</span></label>
+          <input type="text" id="lastName" placeholder="กรอกนามสกุล" required>
+        </div>
+
+        <div class="form-group">
+          <label for="department">🏫 แผนกวิชา <span style="color: red;">*</span></label>
+          <select id="department" name="department" class="colorful-select" required>
+            <option value="" disabled selected>-- เลือกแผนกวิชา --</option>
+            <option value="ช่างยนต์" class="opt-1">แผนกวิชาช่างยนต์</option>
+            <option value="ช่างไฟฟ้ากำลัง" class="opt-2">แผนกวิชาช่างไฟฟ้ากำลัง</option>
+            <option value="ช่างอิเล็กทรอนิกส์" class="opt-3">แผนกวิชาช่างอิเล็กทรอนิกส์</option>
+            <option value="ช่างกลโรงงาน" class="opt-4">แผนกวิชาช่างกลโรงงาน</option>
+            <option value="ช่างเชื่อมโลหะ" class="opt-5">แผนกวิชาช่างเชื่อมโลหะ</option>
+            <option value="การบัญชี" class="opt-6">แผนกวิชาการบัญชี</option>
+            <option value="เทคโนโลยีสารสนเทศ" class="opt-7">แผนกวิชาเทคโนโลยีสารสนเทศ</option>
+            <option value="การโรงแรม" class="opt-8">แผนกวิชาการโรงแรม</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>🎓 ระดับชั้น <span class="req">*</span></label>
+          <select id="level" required>
+            <option value="">-- เลือก --</option>
+            <option value="ปวช.1">ปวช.1</option>
+            <option value="ปวช.2">ปวช.2</option>
+            <option value="ปวช.3">ปวช.3</option>
+            <option value="ปวส.1">ปวส.1</option>
+            <option value="ปวส.2">ปวส.2</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>🔢 กลุ่ม <span class="req">*</span></label>
+          <input type="text" id="group" placeholder="เช่น 1 หรือ A" required>
+        </div>
+
+        <div class="form-group full-width">
+          <label>📧 อีเมล <span class="req">*</span></label>
+          <input type="email" id="email" placeholder="example@email.com" required>
+        </div>
+
+        <div class="form-group">
+          <label>🔒 รหัสผ่าน <span class="req">*</span></label>
+          <input type="password" id="password" placeholder="ตั้งรหัสผ่าน" required>
+        </div>
+
+        <div class="form-group">
+          <label>🔐 ยืนยันรหัสผ่าน <span class="req">*</span></label>
+          <input type="password" id="confirmPassword" placeholder="ยืนยันรหัสผ่าน" required>
+        </div>
+
+        <!-- ส่วนถ่ายรูปภาพหรือเลือกไฟล์ -->
+        <div class="form-group full-width">
+          <div style="background: #ffffff; border-radius: 20px; padding: 20px; border: 1px solid #f1f5f9; box-shadow: 0 4px 16px rgba(0,0,0,0.04);">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px; font-size: 15px; font-weight: 600; color: #1e293b;">
+              <span style="background: #ec4899; color: #fff; width: 24px; height: 24px; border-radius: 6px; display: inline-flex; justify-content: center; align-items: center; font-size: 13px;">📷</span>
+              <span>ถ่ายรูปภาพนักเรียน-นักศึกษา <span class="req">*</span></span>
+            </div>
+
+            <div class="puc-drop-zone" id="regDropZone" style="margin-top: 0;">
+              <div id="regPromptBox">
+                <div class="puc-camera-circle">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                    <circle cx="12" cy="13" r="4"></circle>
+                  </svg>
+                </div>
+
+                <p class="puc-title">อัปโหลดรูปถ่ายขณะเข้าร่วมกิจกรรม</p>
+                <p class="puc-sub">(รองรับไฟล์ JPG, PNG)</p>
+
+                <div class="puc-btn-group">
+                  <label for="regCamInput" class="puc-btn puc-btn-primary">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                      <circle cx="12" cy="13" r="4"></circle>
+                    </svg>
+                    เปิดกล้องถ่ายรูป
+                  </label>
+                  <input type="file" id="regCamInput" accept="image/*" capture="user" class="hidden" onchange="previewFile(this, 'previewImg')">
+
+                  <label for="regFileInput" class="puc-btn puc-btn-secondary">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    เลือกไฟล์รูปภาพจากเครื่อง
+                  </label>
+                  <input type="file" id="regFileInput" accept="image/*" class="hidden" onchange="previewFile(this, 'previewImg')">
+                </div>
+
+                <div class="puc-divider">หรือลากและวางรูปภาพที่นี่</div>
+              </div>
+
+              <center>
+                <img id="previewImg" alt="ตัวอย่างรูปภาพ" style="display:none; width:150px; height:190px; object-fit:cover; border-radius:14px; border:3px solid #ec4899; margin-top:10px;">
+              </center>
+            </div>
+          </div>
+        </div>
+
+        <!-- ส่วนปักหมุดแผนที่เข้าร่วมกิจกรรม -->
+        <div class="form-group full-width">
+          <label>📍 ปักหมุดแผนที่สถานที่เข้าร่วมกิจกรรม <span class="req">*</span></label>
+          <button type="button" class="btn-gps" onclick="getCurrentLocation()">🎯 ดึงพิกัดปัจจุบันของฉัน</button>
+          <div id="map"></div>
+          <div style="display: flex; gap: 10px; margin-top: 8px;">
+            <input type="text" id="regLat" placeholder="ละติจูด (Latitude)" readonly required>
+            <input type="text" id="regLng" placeholder="ลองจิจูด (Longitude)" readonly required>
+          </div>
+          <small style="color: #64748b; display: block; margin-top: 4px;">* แตะบนแผนที่หรือลากหมุดเพื่อปรับตำแหน่งให้ตรงจุดได้</small>
+        </div>
+      </div>
+
+      <button type="submit" class="btn">💾 บันทึกข้อมูลลงทะเบียน</button>
+    </form>
+
+    <div class="switch-link">
+      มีบัญชีผู้ใช้งานแล้ว? <a href="login.html">กลับไปเข้าสู่ระบบ 🔑</a>
+    </div>
+    <div style="margin-top: 24px; padding-top: 14px; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: #94a3b8;">
+      © 2026 <strong>Pahol Kerdsantie</strong> · พัฒนาเพื่อใช้ในระบบบันทึกกิจกรรม
+    </div>
+  </div>
+
+  <!-- สคริปต์แผนที่ Leaflet -->
+  <script src="https://unpkg.com"></script>
+  <!-- เชื่อมต่อไฟล์ JavaScript ของโปรเจกต์ -->
+  <script src="script.js"></script>
+</body>
+</html>

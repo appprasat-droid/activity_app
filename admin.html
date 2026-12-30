@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ผู้ดูแลระบบ - ระบบบันทึกกิจกรรมความดี</title>
+  <!-- เชื่อมต่อไฟล์ CSS ของโปรเจกต์ -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="adminSection" style="position: fixed; inset: 0; overflow-y: auto; z-index: 9999; background: #f1f5f9; padding: 20px; font-family: 'Prompt', sans-serif; box-sizing: border-box;">
+
+    <style>
+      .gd-wrap {
+        --bg-card: #ffffff;
+        --text-main: #1e293b;
+        --text-muted: #64748b;
+        --border-color: #e2e8f0;
+        --table-head: #f8fafc;
+        --badge-bg: #eef2ff;
+        --badge-text: #4f46e5;
+        color: var(--text-main);
+        text-align: left;
+      }
+      .gd-wrap.dark-mode {
+        --bg-card: #1e293b;
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --border-color: #334155;
+        --table-head: #0f172a;
+        --badge-bg: rgba(99, 102, 241, 0.25);
+        --badge-text: #a5b4fc;
+        background: #0f172a;
+        padding: 20px;
+        border-radius: 20px;
+      }
+      .gd-header {
+        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+        color: white;
+        padding: 24px 28px;
+        border-radius: 18px;
+        margin-bottom: 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.3);
+      }
+      .gd-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+      .gd-btn, .gd-select {
+        padding: 9px 15px;
+        border-radius: 10px;
+        border: 1px solid rgba(255,255,255,0.3);
+        background: rgba(255,255,255,0.2);
+        color: white;
+        font-family: 'Prompt', sans-serif;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .gd-select { background: rgba(30, 41, 59, 0.7) !important; color: #ffffff !important; }
+      .gd-select option { background: #1e293b; color: white; }
+      .gd-btn-logout { background: #ef4444; border-color: #ef4444; font-weight: 600; }
+      .gd-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      .gd-kpi {
+        background: var(--bg-card);
+        padding: 20px;
+        border-radius: 16px;
+        border: 1px solid var(--border-color);
+        border-left-width: 5px;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+      }
+      .gd-charts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 20px;
+        margin-bottom: 24px;
+      }
+      .gd-box {
+        background: var(--bg-card);
+        padding: 20px;
+        border-radius: 16px;
+        border: 1px solid var(--border-color);
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+      }
+      .gd-table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+      .gd-table th { background: var(--table-head); color: var(--text-muted); padding: 10px; }
+      .gd-table td { padding: 10px; border-bottom: 1px solid var(--border-color); color: var(--text-main); }
+      .gd-badge { background: var(--badge-bg); color: var(--badge-text); padding: 3px 10px; border-radius: 12px; font-size: 12px; }
+    </style>
+
+    <div class="gd-wrap" id="gdMainWrap">
+      <!-- แถบหัวข้อด้านบน -->
+      <div class="gd-header">
+        <div style="display:flex; align-items:center; gap:15px;">
+          <img src="https://lh3.googleusercontent.com/d/1W_oTtbW0Lay5xJjEfCFSZnZCtWstupSm" alt="โลโก้ สอศ." class="vec-logo" style="width:76px; height:76px; object-fit:contain; background:#ffffff; padding:4px; border-radius:50%; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
+          <div>
+            <h2 style="margin:0; font-size:22px; color:#ffffff !important; background:none !important; -webkit-text-fill-color:#ffffff !important;">ระบบสรุปผลกิจกรรม (ผู้ดูแลระบบ / Admin)</h2>
+            <p style="margin:5px 0 0; font-size:13px; opacity:0.9;">ภาพรวมสถิติการทำความดีแยกตามแผนกวิชาและประเภทกิจกรรม</p>
+          </div>
+        </div>
+
+        <div class="gd-controls">
+          <select id="gdDeptFilter" class="gd-select" onchange="applyGoodDeedFilter()">
+            <option value="ALL">🏫 ทุกแผนกวิชา</option>
+          </select>
+          <button class="gd-btn" onclick="exportAdminPDF()" style="background:#10b981; border-color:#10b981; font-weight:600;">📄 ดาวน์โหลด PDF</button>
+          <button class="gd-btn" onclick="toggleGoodDeedTheme()" id="gdThemeBtn">🌙 โหมดมืด</button>
+          <button class="gd-btn gd-btn-logout" onclick="logout()">🚪 ออกจากระบบ</button>
+        </div>
+      </div>
+
+      <!-- การ์ดตัวเลขสรุป 5 ช่อง -->
+      <div class="gd-kpi-grid">
+        <div class="gd-kpi" style="border-left-color:#4f46e5;">
+          <div style="font-size:13px; color:var(--text-muted);">👨‍🎓 นักศึกษาที่เข้าร่วมกิจกรรม</div>
+          <div id="gdKpiStudents" style="font-size:28px; font-weight:700; color:#4f46e5; margin-top:6px;">0 คน</div>
+        </div>
+        <div class="gd-kpi" style="border-left-color:#10b981;">
+          <div style="font-size:13px; color:var(--text-muted);">✅ บันทึกความดีทั้งหมด</div>
+          <div id="gdKpiActs" style="font-size:28px; font-weight:700; color:#10b981; margin-top:6px;">0 ครั้ง</div>
+        </div>
+        <div class="gd-kpi" style="border-left-color:#f59e0b;">
+          <div style="font-size:13px; color:var(--text-muted);">⏱️ แต้ม / ชั่วโมงจิตอาสารวม</div>
+          <div id="gdKpiHours" style="font-size:28px; font-weight:700; color:#f59e0b; margin-top:6px;">0 แต้ม</div>
+        </div>
+        <div class="gd-kpi" style="border-left-color:#ec4899;">
+          <div style="font-size:13px; color:var(--text-muted);">🏫 แผนกวิชาที่เข้าร่วม</div>
+          <div id="gdKpiDepts" style="font-size:28px; font-weight:700; color:#ec4899; margin-top:6px;">0 แผนก</div>
+        </div>
+        <div class="gd-kpi" style="border-left-color:#06b6d4;">
+          <div style="font-size:13px; color:var(--text-muted);">🚩 เข้าแถวหน้าเสาธง</div>
+          <div id="gdKpiFlagDays" style="font-size:28px; font-weight:700; color:#06b6d4; margin-top:6px;">0 วัน</div>
+        </div>
+      </div>
+
+      <!-- กราฟแถวที่ 1 -->
+      <div class="gd-charts">
+        <div class="gd-box">
+          <h3 style="margin:0 0 15px; font-size:16px;">📊 จำนวนครั้งการทำความดีแยกตามแผนกวิชา</h3>
+          <canvas id="gdDeptBarChart" height="220"></canvas>
+        </div>
+        <div class="gd-box">
+          <h3 style="margin:0 0 15px; font-size:16px;">🎯 สัดส่วนประเภทกิจกรรมความดี</h3>
+          <canvas id="gdTypePieChart" height="220"></canvas>
+        </div>
+      </div>
+
+      <!-- กราฟแถวที่ 2 และตาราง -->
+      <div class="gd-charts">
+        <div class="gd-box">
+          <h3 style="margin:0 0 15px; font-size:16px;">🏆 คะแนนจิตอาสารวมแยกตามแผนกวิชา</h3>
+          <canvas id="gdPointsBarChart" height="230"></canvas>
+        </div>
+        <div class="gd-box" style="overflow-x:auto;">
+          <h3 style="margin:0 0 15px; font-size:16px;">🕒 รายการทำความดีล่าสุด (10 รายการ)</h3>
+          <table class="gd-table">
+            <thead>
+              <tr>
+                <th>วันที่</th>
+                <th>ชื่อ-นามสกุล</th>
+                <th>แผนกวิชา</th>
+                <th>กิจกรรม</th>
+                <th>แต้ม</th>
+                <th>หลักฐาน</th>
+              </tr>
+            </thead>
+            <tbody id="gdRecentTable">
+              <tr><td colspan="6" style="text-align:center; padding:20px;">กำลังโหลดข้อมูล...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 28px; padding: 16px 10px; text-align: center; font-size: 12px; color: #64748b;">
+      © 2026 <strong>Pahol Kerdsantie</strong> · พัฒนาเพื่อใช้ในระบบบันทึกกิจกรรม
+    </div>
+  </div>
+
+  <!-- ไลบรารี Chart.js สำหรับสร้างกราฟ -->
+  <script src="https://jsdelivr.net"></script>
+  <!-- เชื่อมต่อไฟล์ JavaScript ของโปรเจกต์ -->
+  <script src="script.js"></script>
+</body>
+</html>

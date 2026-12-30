@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>หน้าหลักนักศึกษา - ระบบบันทึกกิจกรรมความดี</title>
+  <!-- ไลบรารีแผนที่ Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com" />
+  <!-- เชื่อมต่อไฟล์ CSS ของโปรเจกต์ -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="dashboardSection" class="card card-wide">
+    <div class="dash-header">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <img src="https://lh3.googleusercontent.com/d/1W_oTtbW0Lay5xJjEfCFSZnZCtWstupSm" alt="โลโก้ สอศ." class="vec-logo">
+        <div>
+          <h2 style="margin:0;">🌟 ระบบบันทึกกิจกรรมความดี</h2>
+          <p class="subtitle" id="userInfoText" style="margin:2px 0 0 0;">ยินดีต้อนรับ</p>
+        </div>
+      </div>
+      <button class="btn btn-danger" onclick="logout()">🚪 ออกจากระบบ</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h4>จำนวนกิจกรรมที่เข้าร่วม</h4>
+        <div class="num" id="totalActCount">0 ครั้ง</div>
+      </div>
+      <div class="stat-card">
+        <h4>แต้มกิจกรรมสะสมรวม</h4>
+        <div class="num" id="totalHoursCount">0 แต้ม</div>
+      </div>
+      <div class="stat-card">
+        <h4>เข้าแถวหน้าเสาธง (10 แต้ม = 1 วัน)</h4>
+        <div class="num" id="flagDaysCount">0 วัน</div>
+      </div>
+    </div>
+
+    <!-- กล่องแสดงแผนที่จุดปักหมุดเข้าร่วมกิจกรรม -->
+    <div style="background:#f8fafc; padding:18px; border-radius:16px; margin-bottom:24px; border:1px solid #e2e8f0;">
+      <h3 style="margin-top:0; margin-bottom:6px; color:#0f172a; font-size:16px;">📍 แผนที่จุดปักหมุดเข้าร่วมกิจกรรม</h3>
+      <div id="dashCoordText" style="font-size:13px; color:#475569; margin-bottom:10px;">กำลังโหลดพิกัด...</div>
+      <div id="dashMap" style="height:250px; width:100%; border-radius:12px; border:1px solid #cbd5e1; z-index:1;"></div>
+    </div>
+
+    <div style="background:#f8fafc; padding:20px; border-radius:16px; margin-bottom:24px; border:1px solid #e2e8f0;">
+      <h3 style="margin-top:0; color:#4f46e5;">➕ บันทึกการเข้าร่วมกิจกรรมใหม่</h3>
+      <form id="activityForm" onsubmit="handleSaveActivity(event)">
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label>ชื่อกิจกรรมความดี <span class="req">*</span></label>
+            <input type="text" id="actName" placeholder="ระบุชื่อกิจกรรมที่เข้าร่วม" required>
+          </div>
+          <div class="form-group">
+            <label>วันที่ทำกิจกรรม <span class="req">*</span></label>
+            <input type="date" id="actDate" required>
+          </div>
+          <div class="form-group">
+            <label>จำนวนแต้ม (จำกัด 1 ครั้ง / สัปดาห์) <span class="req">*</span></label>
+            <input type="number" id="actHours" value="1" readonly style="background-color:#e2e8f0; cursor:not-allowed; font-weight:bold; color:#0f172a;">
+          </div>
+          <div class="form-group full-width">
+            <label>รายละเอียดกิจกรรม</label>
+            <textarea id="actDetail" rows="2" placeholder="อธิบายรายละเอียดการทำกิจกรรมโดยย่อ"></textarea>
+          </div>
+
+          <!-- ส่วนถ่ายรูปหลักฐานกิจกรรม -->
+          <div class="form-group full-width">
+            <label>📸 รูปภาพหลักฐานกิจกรรม (เปิดกล้องถ่ายรูปหรือเพิ่มไฟล์) <span class="req">*</span></label>
+            
+            <div class="modern-upload-card" id="actDropZone">
+              <div class="upload-icon-circle">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ec4899" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+              </div>
+
+              <div class="upload-title">อัปโหลดรูปถ่ายขณะเข้าร่วมกิจกรรม</div>
+              <div class="upload-subtitle">(รองรับไฟล์ JPG, PNG)</div>
+
+              <div class="upload-btn-group">
+                <label for="actCamInput" class="btn-modern-cam">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                    <circle cx="12" cy="13" r="4"></circle>
+                  </svg>
+                  เปิดกล้องถ่ายรูป
+                </label>
+                <input type="file" id="actCamInput" accept="image/*" capture="environment" class="hidden" onchange="previewFile(this, 'actPreviewImg')">
+
+                <label for="actFileInput" class="btn-modern-file">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                  เลือกไฟล์รูปภาพจากเครื่อง
+                </label>
+                <input type="file" id="actFileInput" accept="image/*" class="hidden" onchange="previewFile(this, 'actPreviewImg')">
+              </div>
+
+              <div class="drag-drop-area">
+                หรือลากและวางรูปภาพที่นี่
+              </div>
+
+              <center>
+                <img id="actPreviewImg" alt="ตัวอย่างรูปกิจกรรม" style="display:none; width:150px; height:190px; object-fit:cover; border-radius:14px; border:3px solid #ec4899; margin-top:16px;">
+              </center>
+            </div>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-secondary">✅ บันทึกกิจกรรม</button>
+      </form>
+    </div>
+
+    <h3 style="color:#334155;">📋 ประวัติการทำกิจกรรมของคุณ</h3>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>วันที่ทำกิจกรรม</th>
+            <th>ชื่อกิจกรรม</th>
+            <th>แต้ม</th>
+            <th>รูปหลักฐาน</th>
+          </tr>
+        </thead>
+        <tbody id="activityTableBody">
+          <tr><td colspan="4" style="text-align:center; color:#94a3b8;">ยังไม่มีข้อมูลกิจกรรม</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top: 28px; padding: 16px 10px; text-align: center; font-size: 12px; color: #64748b;">
+      © 2026 <strong>Pahol Kerdsantie</strong> · พัฒนาเพื่อใช้ในระบบบันทึกกิจกรรม
+    </div>
+  </div>
+
+  <!-- สคริปต์แผนที่ Leaflet -->
+  <script src="https://unpkg.com"></script>
+  <!-- เชื่อมต่อไฟล์ JavaScript ของโปรเจกต์ -->
+  <script src="script.js"></script>
+</body>
+</html>

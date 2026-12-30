@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เข้าสู่ระบบ - ระบบบันทึกกิจกรรมความดี</title>
+  <!-- เชื่อมต่อไฟล์ CSS ที่เราจะย้ายมาจาก Style.html -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="loginSection" class="card">
+    <div class="header-box">
+      <div class="header-icon">
+        <!-- หากเซฟรูปโลโก้ไว้ในโฟลเดอร์โปรเจกต์ชื่อ logo.png สามารถเปลี่ยน src="logo.png" ได้เลย -->
+        <img src="https://lh3.googleusercontent.com/d/1W_oTtbW0Lay5xJjEfCFSZnZCtWstupSm" alt="โลโก้ สอศ." class="vec-logo">
+      </div>
+      <h2>เข้าสู่ระบบบันทึกกิจกรรม</h2>
+      <p class="subtitle">กรอกรหัสนักศึกษาหรืออีเมลเพื่อเข้าใช้งาน</p>
+    </div>
+
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label>👤 รหัสนักศึกษา หรือ อีเมล <span class="req">*</span></label>
+        <input type="text" id="loginUsername" placeholder="กรอกรหัสนักศึกษา หรือ อีเมล" required>
+      </div>
+
+      <div class="form-group">
+        <label>🔑 รหัสผ่าน <span class="req">*</span></label>
+        <input type="password" id="loginPassword" placeholder="กรอกรหัสผ่าน" required>
+      </div>
+
+      <button type="submit" class="btn">🚀 เข้าสู่ระบบ</button>
+    </form>
+
+    <div class="switch-link">
+      <!-- เปลี่ยนลิงก์ให้เปิดไปหน้า register.html โดยตรง -->
+      ยังไม่มีบัญชี? <a href="register.html">ลงทะเบียนที่นี่ 📝</a>
+    </div>
+
+    <div style="margin-top: 24px; padding-top: 14px; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: #94a3b8;">
+      © 2026 <strong>Pahol Kerdsantie</strong> · พัฒนาเพื่อใช้ในระบบบันทึกกิจกรรม
+    </div>
+  </div>
+
+  <!-- เชื่อมต่อไฟล์ JavaScript ที่เราจะย้ายมาจาก Script.html -->
+  <script src="script.js"></script>
+</body>
+</html>
