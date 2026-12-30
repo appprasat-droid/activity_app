@@ -114,10 +114,11 @@ function initRegMap() {
   }
 
   if (!regMap) {
-    const esriUrl = 'https://arcgisonline.com{z}/{y}/{x}';
-    const osmUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+            const googleSatUrl = 'https://google.com{x}&y={y}&z={z}';
+        const osmUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 
-    const satelliteLayer = L.tileLayer(esriUrl, { maxZoom: 19, attribution: '&copy; Esri' });
+        const satelliteLayer = L.tileLayer(googleSatUrl, { maxZoom: 20, attribution: '&copy; Google Maps' });
+
     const streetLayer = L.tileLayer(osmUrl, { maxZoom: 19, attribution: '&copy; OpenStreetMap' });
 
     regMap = L.map('map', {
