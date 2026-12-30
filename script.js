@@ -241,10 +241,12 @@ function initDashMap() {
   }
 
   if (!dashMap) {
-    const esriUrl = 'https://arcgisonline.com{z}/{y}/{x}';
-    const osmUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+         const satHost2 = 'mt1.' + 'google.' + 'com';
+        const googleSatUrl = 'https://' + satHost2 + '/vt/lyrs=y&x={x}&y={y}&z={z}';
+        const osmUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 
-    const satelliteLayer = L.tileLayer(esriUrl, { maxZoom: 19, attribution: '&copy; Esri' });
+        const satelliteLayer = L.tileLayer(googleSatUrl, { maxZoom: 20, attribution: '&copy; Google Maps' });
+
     const streetLayer = L.tileLayer(osmUrl, { maxZoom: 19, attribution: '&copy; OpenStreetMap' });
 
     dashMap = L.map('dashMap', {
