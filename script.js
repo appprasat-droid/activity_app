@@ -1,4 +1,27 @@
-// ⚠️ นำลิงก์ Web App URL (ที่ลงท้ายด้วย /exec) จาก Google Apps Script มาวางแทนที่ตรงนี้
+// โหลดไลบรารี SweetAlert2, Chart.js และ Leaflet อัตโนมัติทุกหน้า
+(function() {
+  var s1 = document.createElement('script');
+  s1.src = 'https://' + 'cdn.jsdelivr.net' + '/npm/sweetalert2@11';
+  document.head.appendChild(s1);
+
+  var s2 = document.createElement('script');
+  s2.src = 'https://' + 'cdn.jsdelivr.net' + '/npm/chart.js';
+  document.head.appendChild(s2);
+
+  var l = document.createElement('link');
+  l.rel = 'stylesheet';
+  l.href = 'https://' + 'unpkg.com' + '/leaflet@1.9.4/dist/leaflet.css';
+  document.head.appendChild(l);
+
+  var s = document.createElement('script');
+  s.src = 'https://' + 'unpkg.com' + '/leaflet@1.9.4/dist/leaflet.js';
+  s.onload = function() {
+    if (typeof initRegMap === 'function' && document.getElementById('map')) initRegMap();
+    if (typeof initDashMap === 'function' && document.getElementById('dashMap')) initDashMap();
+  };
+  document.head.appendChild(s);
+})();
+
 const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxRQAJxooz8sgBgJg5pZclAPkalwcxm9XLOgt15Sn5MoJD46Dzu5UZuyzituDBLIcC0/exec";
 
 
